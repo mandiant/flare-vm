@@ -1827,6 +1827,29 @@ following command:
     Wait-ForInstall -seconds 30
 }
 
+################################# Functions that verify the installation result #################################
+# Function to get the packages that failed to install.
+# installer.vm stores the packages that it could not install in failed_packages.txt, and Chocolatey moves the
+# packages that failed during the installation to lib-bad. Both sources are merged because failed_packages.txt
+# is only written when installer.vm reaches the end of its own installation.
+function Get-FailedPackage {
+    param (
+        [string]$failedPackagesFile = (Join-Path ${Env:VM_COMMON_DIR} "failed_packages.txt"),
+        [string]$chocoLibBadPath = (Join-Path ${Env:ProgramData} "chocolatey\lib-bad")
+    )
+    $failedPackages = @()
+    if (Test-Path -LiteralPath $failedPackagesFile -PathType Leaf) {
+        $failedPackages += Get-Content -LiteralPath $failedPackagesFile
+    }
+    if (Test-Path -LiteralPath $chocoLibBadPath -PathType Container) {
+        $failedPackages += Get-ChildItem -LiteralPath $chocoLibBadPath -Directory | Select-Object -ExpandProperty Name
+    }
+    $failedPackages |
+        Where-Object { -not [string]::IsNullOrWhiteSpace($_) } |
+        ForEach-Object { $_.Trim() } |
+        Sort-Object -Unique
+}
+
 # Begin the package install
 Write-Host "[+] Beginning install of configured packages..." -ForegroundColor Green
 $PackageName = "installer.vm"
@@ -1836,3 +1859,19 @@ if ($noPassword.IsPresent) {
     Install-BoxstarterPackage -packageName $PackageName -credential $credentials
 }
 
+# installer.vm reports the installation as complete even when packages failed to install (e.g. checksum
+# mismatches or download errors), so verify the result instead of trusting the "Install Complete!" message.
+$failedPackages = @(Get-FailedPackage)
+if ($failedPackages.Count -gt 0) {
+    Write-Host ""
+    Write-Host "[!] Installation finished with $($failedPackages.Count) package(s) that failed to install:" -ForegroundColor Red
+    foreach ($failedPackage in $failedPackages) {
+        Write-Host "`t[!] $failedPackage" -ForegroundColor Red
+    }
+    Write-Host "`t[-] Failed packages are stored in ${Env:ProgramData}\chocolatey\lib-bad" -ForegroundColor Yellow
+    Write-Host "`t[-] Retry a failed package with: choco install -y <package_name>" -ForegroundColor Yellow
+    Write-Host "`t[-] Check ${Env:VM_COMMON_DIR}\log.txt and ${Env:ProgramData}\chocolatey\logs\chocolatey.log for the cause" -ForegroundColor Yellow
+    exit 1
+}
+
+Write-Host "[+] All configured packages are installed." -ForegroundColor Green
