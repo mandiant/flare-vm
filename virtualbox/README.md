@@ -6,7 +6,7 @@ The scripts have been tested in Debian 12 with GNOME 44.9.
 
 ## Clean up snapshots
 
-It is not possible to select and delete several snapshots in VirtualBox, making cleaning up your virtual machine (VM) manually after having creating a lot snapshots time consuming and tedious (possible errors when deleting several snapshots simultaneously).
+It is not possible to select and delete several snapshots in VirtualBox, making cleaning up your virtual machine (VM) manually after having created a lot of snapshots time consuming and tedious (possible errors when deleting several snapshots simultaneously).
 
 [`vbox-clean-snapshots.py`](vbox-clean-snapshots.py) cleans a VirtualBox VM up by deleting a snapshot and its children recursively skipping snapshots with a substring in the name.
 
@@ -66,7 +66,7 @@ See you next time you need to clean up your VMs! ✨
 ## Check internet adapter status
 
 [`vbox-adapter-check.py`](vbox-adapter-check.py) prints the status of all internet adapters of all VMs in VirtualBox.
-If the argument `--dynamic_only` is provided, the script only print the status of the dynamic analysis VM (with `.dynamic` in the name).
+If the argument `--dynamic_only` is provided, the script only prints the status of the dynamic analysis VM (with `.dynamic` in the name).
 Unless the argument `--do_not_modify` is provided, if internet is detected in any dynamic analysis VM, the script sends a notification and changes the adapters type to Host-Only.
 The script is useful to detect internet access, which is undesirable for dynamic malware analysis.
 

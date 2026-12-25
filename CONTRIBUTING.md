@@ -2,11 +2,11 @@
 
 Want to open an issue or send a code contribution?
 Read the information below to learn how.
-We are looking forward working with you to improve FLARE-VM! :sparkling_heart:
+We are looking forward to working with you to improve FLARE-VM! :sparkling_heart:
 
 ## Repository structure of FLARE-VM
 
-The FLARE-VM code is spited in two repositories:
+The FLARE-VM code is split into two repositories:
 - **[FLARE-VM](https://github.com/mandiant/flare-vm) (this repository)**: FLARE-VM installation script, and configuration
   - [Submit improvement proposals and report issues related to the installer](https://github.com/mandiant/flare-vm/issues/new/choose)
 
